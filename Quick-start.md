@@ -5,9 +5,8 @@ This API needs to be able to:
 
 * Create
 * Retrieve
-* Update
+* Update and
 * Delete a blog post
-* **(bonus)** List all blog posts
 
 ## JSON schemas
 
@@ -25,7 +24,8 @@ For the payload we decided to accept the following fields: 1) _post_title_, 2) _
       "type": "string"
     },
     "post_status": {
-      "enum": ["publish", "draft", "private"]
+      "enum": ["publish", "draft", "private"],
+      "default": "publish"
     },
     "post_type": {
       "const": "post"
@@ -68,19 +68,20 @@ In this case, we are creating a plugin - don't forget that logic shouldn't be co
 ```
 my-plugin
 │   my-plugin.php  # Registers the plugin provider
+│   composer.json
 │
 └───src
 │   │
 │   └───Api
 │   │   │
 │   │   └───Endpoints
-│   │   │   │   Posts.php
+│   │   │   │   Posts.php  # Holds our custom endpoints
 │   │   │
 │   │   └───Schemas
 │   │       │
 │   │       └───Posts
-│   │           │   Get.json
-│   │           │   CreateOrUpdate.json
+│   │           │   CreateOrUpdate.json  # Request payload schema
+│   │           │   Get.json             # Response schema
 │   │
 │   │
 │   └───Providers
@@ -88,4 +89,84 @@ my-plugin
 │       │   MyPluginProvider.php  # Bootstraps my plugin
 │
 └───tests
+```
+
+### The actual code
+
+The first thing we need to do is to create a Router and pass the directory where we want look
+for JSON schemas:
+
+```php
+use Wp\FastEndpoints\Router;
+
+$router = new Router('posts', 'v1');
+$router->appendSchemaDir(MY_PLUGIN_PATH.'/src/Schemas');
+```
+
+NOTE: We will only register the REST endpoints after calling `$router->register()`. However, we should only
+call this function after declaring all endpoints.
+
+#### Create a post
+
+```php
+$router->post('/', function (\WP_REST_Request $request): int|WP_Error {
+    $payload = $request->get_params();
+    return wp_insert_post($payload);
+})
+->schema('Posts/CreateOrUpdate')
+->hasCap('publish_posts');
+```
+
+The code above checks the following:
+
+- That the user is logged in and has the [*publish_posts*](https://wordpress.org/documentation/article/roles-and-capabilities/#publish_posts) capability
+- That the request payload matches the *Schemas/Posts/CreateOrUpdate.json* JSON schema
+
+If both of these checks are valid it calls the request handler and creates a post.
+
+#### Retrieve a post
+
+```php
+use Wp\FastEndpoints\Helpers\WpError;
+
+$router->get('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
+    $postId = $request->get_param('post_id');
+    $post = get_post($postId);
+    return $post ?: new WpError(404, "Post not found");
+})
+->returns('Posts/Get')
+->hasCap('read');
+```
+
+Here, we check if the user is logged in (i.e. via the lowest WP capability: _read_) and if successful
+retrieves only the fields specified in the *Schemas/Posts/Get.json* JSON schema.
+
+#### Update a post
+
+```php
+$router->put('(?P<post_id>[\d]+)', function (\WP_REST_Request $request): int|WP_Error {
+    $payload = $request->get_params();
+    $payload['ID'] = $request->get_param('post_id');
+    return wp_update_post($payload);
+})
+->schema('Posts/CreateOrUpdate')
+->hasCap('edit_posts', '{post_id}');
+```
+
+Similarly to creating a post, here we check for the same request payload. However, in this case we check
+that the given user has edit permissions on that given post id. This is done via the `{post_id}`, where the
+name between the curly braces needs to match a given [WP_REST_Request parameter](https://developer.wordpress.org/reference/classes/wp_rest_request/get_param/).
+
+#### Delete a post
+
+```php
+use Wp\FastEndpoints\Helpers\WpError;
+
+$router->delete('(?P<post_id>[\d]+)', function (\WP_REST_Request $request): {
+    $postId = $request->get_param('post_id');
+    $post = wp_delete_post($postId);
+    return $post ?: new WpError(500, "Unable to delete post");
+})
+->returns('Posts/Get')
+->hasCap('delete_posts', '{post_id}');
 ```
