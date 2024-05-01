@@ -162,7 +162,7 @@ name between the curly braces needs to match a given [WP_REST_Request parameter]
 ```php
 use Wp\FastEndpoints\Helpers\WpError;
 
-$router->delete('(?P<post_id>[\d]+)', function (\WP_REST_Request $request): {
+$router->delete('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
     $postId = $request->get_param('post_id');
     $post = wp_delete_post($postId);
     return $post ?: new WpError(500, "Unable to delete post");
