@@ -8,6 +8,8 @@ This API needs to be able to:
 * Update and
 * Delete a blog post
 
+Full source code can be found at **[matapatos/wp-fastendpoints-my-plugin »](https://github.com/matapatos/wp-fastendpoints-my-plugin)**
+
 ## JSON schemas
 
 For this scenario, we are going to create two JSON schemas: 1) for validating the request payload and another 2) to discard unwanted fields from responses (e.g. sensitive information).
