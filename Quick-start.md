@@ -1,7 +1,7 @@
 
 To better exemplify the benefits of using **FastEndpoints** we are going to build an API for manipulating blog posts.
 
-This API needs to be able to:
+This API will be able to:
 
 * Create
 * Retrieve
@@ -102,16 +102,15 @@ The first thing we need to do is to create a Router.
 ```php
 use Wp\FastEndpoints\Router;
 
-// Dependency injection to enable us to mock router later on in the Unit tests
+// Dependency injection to enable us to mock router in tests
 $router = $router ?? new Router('posts');
 ```
 
-A router is simply an instance which allow us to attach endpoints to it.
+A router is just an instance which allow us to attach and register endpoints.
 
-We can have an application with one or multiple routers. One main benefit of having multiple routers
-is to group endpoints or to share the same request namespace to all the different endpoints. For instance,
+We can have an application with one or multiple routers. One main benefit of a router is that allows us to share a namespace and (optionally) a version to all attached endpoints or sub routers. For instance,
 in this tutorial we are going to create a main router with a base namespace `my-plugin` and a version of `v1`
-this way all the endpoints would start with `/my-plugin/v1/`
+which will add `/my-plugin/v1/` to the beginning of each registered endpoint.
 
 #### Create a post
 
