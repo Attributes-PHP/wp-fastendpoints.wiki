@@ -225,7 +225,7 @@ namespace MyPlugin\Api\Routers;
 use Wp\FastEndpoints\Helpers\WpError;
 use Wp\FastEndpoints\Router;
 
-// Dependency injection to enable us to mock router later on in the Unit tests
+// Dependency injection to enable us to mock router in the tests
 $router = $router ?? new Router('posts');
 
 // Creates a post
