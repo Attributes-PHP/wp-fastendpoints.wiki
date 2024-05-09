@@ -108,9 +108,9 @@ $router = $router ?? new Router('posts');
 
 A router is just an instance which allow us to attach and register endpoints.
 
-We can have an application with one or multiple routers. One main benefit of a router is that allows us to share a namespace and (optionally) a version to all attached endpoints or sub routers. For instance,
+We can have an application with one or multiple routers. One main benefit of using multiple routers is to group endpoints by same namespace and (optionally) same version. For instance,
 in this tutorial we are going to create a main router with a base namespace `my-plugin` and a version of `v1`
-which will add `/my-plugin/v1/` to the beginning of each registered endpoint.
+which will add `/my-plugin/v1/` to the beginning of each attached endpoint from sub-routers.
 
 #### Create a post
 
