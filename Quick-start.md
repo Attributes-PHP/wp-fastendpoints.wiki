@@ -318,6 +318,6 @@ all sub-routers.
 
 🎉 Congrats you just created your first set of REST FastEndpoints
 
-Now let's see how to test it out! 😄
+Now let's see [how to test it out](https://github.com/matapatos/wp-fastendpoints/wiki/Testing)! 😄
 
 Full source code can be found at **[matapatos/wp-fastendpoints-my-plugin »](https://github.com/matapatos/wp-fastendpoints-my-plugin)**
