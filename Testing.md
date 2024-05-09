@@ -2,7 +2,7 @@ For testing our **WP-FastEndpoints** router we are going to use [pest/php](https
 
 Pest is a testing framework that makes it super easy to test functionality in PHP,
 that's why we are going to use it here. However, if you have a preference for some other testing
-framework, the same principles should apply 😊
+framework, the some principles should apply 😊
 
 Full source code can be found at [**matapatos/wp-fastendpoints-my-plugin »**](https://github.com/matapatos/wp-fastendpoints-my-plugin)
 
@@ -29,7 +29,7 @@ my-plugin
 │
 └───tests
     │   bootstrap.php   # Loads WordPress for integration tests
-    │   Helpers.php     # Helper functions
+    │   Helpers.php     # (optional) Helper functions
     │   Pest.php        # Pest configuration file
     │
     └───Integration
@@ -61,9 +61,53 @@ version you want and also set up the tests directory for you.
 ./vendor/bin/wp-pest setup plugin --plugin-slug my-plugin --wp-version 6.4.4
 ```
 
-Its important to note
+PS: If you use [matapatos/wp-fastendpoints-my-plugin](https://github.com/matapatos/wp-fastendpoints-my-plugin?tab=readme-ov-file#setup-wordpress)
+you can also use the already configured `composer setup:wp:6.x` commands
+
+#### Optional changes
+
+If you take a closer look at the resultant tests structure you might notice that is slightly
+different from the one previously mentioned. These changes are not mandatory and so, feel free
+to skip this section ⏩
+
+The main reason of these differences is to allow us to run tests without the
+need to always specify a group of tests. Those changes include:
+
+```php
+/**
+* tests/Helpers.php
+ */ 
+namespace MyPlugin\Tests;
+
+class Helpers
+{
+    /**
+     * Checks if weather we want to run integration tests or not
+     */
+    public static function isIntegrationTest(): bool
+    {
+        return isset($GLOBALS['argv']) && in_array('--group=integration', $GLOBALS['argv'], true);
+    }
+}
+```
+
+```php
+/**
+* tests/Integration/*Test.php
+ */ 
+namespace MyPlugin\Tests\Integration;
+
+use MyPlugin\Tests\Helpers;
+
+// Needs to add this check to every Integration test file
+if (! Helpers::isIntegrationTest()) {
+    return;
+}
+```
 
 ### Our integration test 🙃
+
+Now that everything is configured we can start creating integration tests:
 
 ```php
 test('Create a new post', function () {
@@ -92,6 +136,11 @@ test('Create a new post', function () {
         ->toHaveProperty('post_content', '<p>Message body</p>');
 })->group('api', 'posts');
 ```
+
+Here, we take advantage of the existent [testing factories](https://make.wordpress.org/core/handbook/testing/automated-testing/writing-phpunit-tests/#fixtures-and-factories)
+to create a single user with the necessary capability to publish posts.
+Then, we make mimic a REST request from that given user, and lastly, we check if that
+blog post was created.
 
 ## Unit tests
 
