@@ -62,7 +62,7 @@ version you want and also set up the tests directory for you.
 ```
 
 PS: If you use [matapatos/wp-fastendpoints-my-plugin](https://github.com/matapatos/wp-fastendpoints-my-plugin?tab=readme-ov-file#setup-wordpress)
-you can also use the already configured `composer setup:wp:6.x` commands
+you can use the already configured `composer setup:wp:6.x` commands
 
 #### Optional changes
 
