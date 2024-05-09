@@ -51,7 +51,7 @@ The following needs to happen in order to successfully run them:
 3) Create the REST server and boot it using the [`rest_api_init`](https://developer.wordpress.org/reference/hooks/rest_api_init/)
    hook
 
-### _wp-pest_ to the rescue 🦸
+### _wp-pest_ to the resque 🦸
 
 However, thanks to [wp-pest](https://github.com/dingo-d/wp-pest) most of this trouble is no longer
 an issue. By simply running the command bellow, it will automatically pull the WordPress
@@ -61,39 +61,7 @@ version you want and also set up the tests directory for you.
 ./vendor/bin/wp-pest setup plugin --plugin-slug my-plugin --wp-version 6.4.4
 ```
 
-Its important to note 
-
-### Before and after hooks
-
-```php
-use MyPlugin\Tests\Helpers;
-use Yoast\WPTestUtils\WPIntegration\TestCase;
-
-if (! Helpers::isIntegrationTest()) {
-    return;
-}
-
-/*
- * We need to provide the base test class to every integration test.
- * This will enable us to use all the WordPress test goodies, such as
- * factories and proper test cleanup.
- */
-uses(TestCase::class);
-
-beforeEach(function () {
-    parent::setUp();
-    // Set up a REST server instance.
-    global $wp_rest_server;
-    $this->server = $wp_rest_server = new \WP_REST_Server();
-    do_action('rest_api_init', $this->server);
-});
-
-afterEach(function () {
-    global $wp_rest_server;
-    $wp_rest_server = null;
-    parent::tearDown();
-});
-```
+Its important to note
 
 ### Our integration test 🙃
 
