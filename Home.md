@@ -32,3 +32,8 @@ We aim to support versions that haven't reached their end-of-life.
 ```bash
 composer require wp-fastendpoints
 ```
+
+## Next steps
+
+1) [Quick start](https://github.com/matapatos/wp-fastendpoints/wiki/Quick-start)
+2) [Testing - unit + integration](https://github.com/matapatos/wp-fastendpoints/wiki/Testing)
