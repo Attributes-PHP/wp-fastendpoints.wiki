@@ -51,7 +51,7 @@ The following needs to happen in order to successfully run them:
 3) Create the REST server and boot it using the [`rest_api_init`](https://developer.wordpress.org/reference/hooks/rest_api_init/)
    hook
 
-### _wp-pest_ to the resque 🦸
+### _wp-pest_ to the rescue 🦸
 
 However, thanks to [wp-pest](https://github.com/dingo-d/wp-pest) most of this trouble is no longer
 an issue. By simply running the command bellow, it will automatically pull the WordPress
