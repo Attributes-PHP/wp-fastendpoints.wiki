@@ -120,7 +120,8 @@ allows a user to create a blog post.
 ```php
 $router->post('/', function (\WP_REST_Request $request): int|\WP_Error {
     $payload = $request->get_params();
-    return wp_insert_post($payload);
+
+    return wp_insert_post($payload, true);
 })
     ->schema('Posts/CreateOrUpdate')
     ->hasCap('publish_posts');
@@ -128,9 +129,9 @@ $router->post('/', function (\WP_REST_Request $request): int|\WP_Error {
 
 When a request is received by this endpoint the following happens:
 
-1) Firstly, the user permissions are checked - Makes sure that the user has [*publish_posts*](https://wordpress.org/documentation/article/roles-and-capabilities/#publish_posts) capability  
-2) Then, if successful, it validates the request payload by using the *Posts/CreateOrUpdate* schema. 
-We still didn't specify where the endpoints should look for the schemas, but don't worry we are getting into that in a moment
+1) Firstly, the user permissions are checked - Makes sure that the user has [*publish_posts*](https://wordpress.org/documentation/article/roles-and-capabilities/#publish_posts) capability
+2) Then, if successful, it validates the request payload by using the *Posts/CreateOrUpdate* schema.
+   We still didn't specify where the endpoints should look for the schemas, but don't worry we are getting into that in a moment
 3) Lastly, if the validation process also passes the handler is called.
 
 PS: In this scenario we are not using a JSON schema to discard fields because the [_wp_insert_post_](https://developer.wordpress.org/reference/functions/wp_insert_post/)
@@ -147,9 +148,9 @@ as well as to avoid retrieving sensitive information. The last one is configurab
 ```php
 use Wp\FastEndpoints\Helpers\WpError;
 
-$router->get('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
-    $postId = $request->get_param('post_id');
-    $post = get_post($postId);
+$router->get('(?P<ID>[\d]+)', function ($ID) {
+    $post = get_post($ID);
+
     return $post ?: new WpError(404, 'Post not found');
 })
     ->returns('Posts/Get')
@@ -163,13 +164,13 @@ to match only positive integers though 🤔
 Going back to the endpoint, this is what happens if a request comes in:
 
 1) Firstly, it checks the user has [_read_](https://wordpress.org/documentation/article/roles-and-capabilities/#read)
-capability - one of the lowest WordPress users capabilities
+   capability - one of the lowest WordPress users capabilities
 2) If so, it then calls the handler which either retrieves the post data (e.g. array or object)
-or a [_WpError_](https://github.com/matapatos/wp-fastendpoints/blob/main/src/Helpers/WpError.php)
-in case that is not found. If a WpError or WP_Error is returned it stops further code execution
-and returns that error message to the client - avoiding triggering response schema validation for example.
+   or a [_WpError_](https://github.com/matapatos/wp-fastendpoints/blob/main/src/Helpers/WpError.php)
+   in case that is not found. If a WpError or WP_Error is returned it stops further code execution
+   and returns that error message to the client - avoiding triggering response schema validation for example.
 3) Lastly, if the post data is returned by the handler the response schema will be triggered
-and will check the response according to the given schema (e.g. _Posts/Get_)
+   and will check the response according to the given schema (e.g. _Posts/Get_)
 
 **NOTE**: The [WpError](https://github.com/matapatos/wp-fastendpoints/blob/main/src/Helpers/WpError.php)
 is just a subclass of WP_Error which automatically set's the HTTP status code of the response
@@ -180,13 +181,13 @@ Checking for user capabilities such as `publish_posts` and `read` is cool. Howev
 real world we sometimes also need to check for a particular resource.
 
 ```php
-$router->put('(?P<post_id>[\d]+)', function (\WP_REST_Request $request): int|\WP_Error {
+$router->put('(?P<ID>[\d]+)', function (\WP_REST_Request $request): int|\WP_Error {
     $payload = $request->get_params();
-    $payload['ID'] = $request->get_param('post_id');
-    return wp_update_post($payload);
+
+    return wp_update_post($payload, true);
 })
     ->schema('Posts/CreateOrUpdate')
-    ->hasCap('edit_post', '{post_id}');
+    ->hasCap('edit_post', '{ID}');
 ```
 
 The code above is not that different from the one for creating a post. However, in the last line
@@ -203,13 +204,13 @@ been already validated by the request payload schema.
 ```php
 use Wp\FastEndpoints\Helpers\WpError;
 
-$router->delete('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
-    $postId = $request->get_param('post_id');
+$router->delete('(?P<ID>[\d]+)', function ($ID) {
     $post = wp_delete_post($postId);
+
     return $post ?: new WpError(500, 'Unable to delete post');
 })
     ->returns('Posts/Get')
-    ->hasCap('delete_post', '{post_id}');
+    ->hasCap('delete_post', '{ID}');
 ```
 
 ### Everything together
@@ -232,15 +233,14 @@ $router = $router ?? new Router('posts');
 $router->post('/', function (\WP_REST_Request $request): int|\WP_Error {
     $payload = $request->get_params();
 
-    return wp_insert_post($payload);
+    return wp_insert_post($payload, true);
 })
     ->schema('Posts/CreateOrUpdate')
     ->hasCap('publish_posts');
 
 // Fetches a single post
-$router->get('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
-    $postId = $request->get_param('post_id');
-    $post = get_post($postId);
+$router->get('(?P<ID>[\d]+)', function ($ID) {
+    $post = get_post($ID);
 
     return $post ?: new WpError(404, 'Post not found');
 })
@@ -248,24 +248,22 @@ $router->get('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
     ->hasCap('read');
 
 // Updates a post
-$router->put('(?P<post_id>[\d]+)', function (\WP_REST_Request $request): int|\WP_Error {
+$router->put('(?P<ID>[\d]+)', function (\WP_REST_Request $request): int|\WP_Error {
     $payload = $request->get_params();
-    $payload['ID'] = $request->get_param('post_id');
 
-    return wp_update_post($payload);
+    return wp_update_post($payload, true);
 })
     ->schema('Posts/CreateOrUpdate')
-    ->hasCap('edit_post', '{post_id}');
+    ->hasCap('edit_post', '{ID}');
 
 // Deletes a post
-$router->delete('(?P<post_id>[\d]+)', function (\WP_REST_Request $request) {
-    $postId = $request->get_param('post_id');
+$router->delete('(?P<ID>[\d]+)', function ($ID) {
     $post = wp_delete_post($postId);
 
     return $post ?: new WpError(500, 'Unable to delete post');
 })
     ->returns('Posts/Get')
-    ->hasCap('delete_post', '{post_id}');
+    ->hasCap('delete_post', '{ID}');
 
 // IMPORTANT: If no service provider is used make sure to set a version to the $router and call
 //            the following function here:
@@ -282,7 +280,7 @@ Now that we have our posts router built the last main three bits missing are the
 1) create a main router to hold all sub-routers (e.g. posts router)
 2) specifying where to look for the JSON schemas (one or multiple directories) and
 3) lastly register the router. This is what adds the `rest_api_init` hook for registering all
-the endpoints.
+   the endpoints.
 
 ```php
 """
@@ -301,7 +299,7 @@ class ApiProvider implements ProviderContract
     public function register(): void
     {
         $this->appRouter = new Router('my-plugin', 'v1');
-        $this->appRouter->appendSchemaDir(\SCHEMAS_DIR);
+        $this->appRouter->appendSchemaDir(\SCHEMAS_DIR, 'http://www.my-plugin.com');
         foreach (glob(\ROUTERS_DIR.'/*.php') as $filename) {
             $router = require $filename;
             $this->appRouter->includeRouter($router);
